@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Diabetes Prediction</title>
+	<style>
+		body { font-family: Arial, sans-serif; margin: 2rem; }
+		.container { max-width: 720px; margin: 0 auto; }
+		.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+		label { display: block; font-weight: 600; margin-bottom: 4px; }
+		input { width: 100%; padding: 8px; box-sizing: border-box; }
+		button { padding: 10px 16px; margin-top: 12px; }
+		.card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+		.error { color: #b00020; margin-top: 8px; }
+		.result { margin-top: 16px; font-size: 1.1rem; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Diabetes Prediction</h1>
+		<div class="card">
+			<form method="POST" action="/">
+				<div class="grid">
+					<div>
+						<label for="Pregnancies">Pregnancies</label>
+						<input type="number" step="1" name="Pregnancies" id="Pregnancies" value="{{ form_data.get('Pregnancies','') }}" required />
+					</div>
+					<div>
+						<label for="Glucose">Glucose</label>
+						<input type="number" step="any" name="Glucose" id="Glucose" value="{{ form_data.get('Glucose','') }}" required />
+					</div>
+					<div>
+						<label for="BloodPressure">BloodPressure</label>
+						<input type="number" step="any" name="BloodPressure" id="BloodPressure" value="{{ form_data.get('BloodPressure','') }}" required />
+					</div>
+					<div>
+						<label for="SkinThickness">SkinThickness</label>
+						<input type="number" step="any" name="SkinThickness" id="SkinThickness" value="{{ form_data.get('SkinThickness','') }}" required />
+					</div>
+					<div>
+						<label for="Insulin">Insulin</label>
+						<input type="number" step="any" name="Insulin" id="Insulin" value="{{ form_data.get('Insulin','') }}" required />
+					</div>
+					<div>
+						<label for="BMI">BMI</label>
+						<input type="number" step="any" name="BMI" id="BMI" value="{{ form_data.get('BMI','') }}" required />
+					</div>
+					<div>
+						<label for="DiabetesPedigreeFunction">DiabetesPedigreeFunction</label>
+						<input type="number" step="any" name="DiabetesPedigreeFunction" id="DiabetesPedigreeFunction" value="{{ form_data.get('DiabetesPedigreeFunction','') }}" required />
+					</div>
+					<div>
+						<label for="Age">Age</label>
+						<input type="number" step="1" name="Age" id="Age" value="{{ form_data.get('Age','') }}" required />
+					</div>
+				</div>
+				<button type="submit">Predict</button>
+			</form>
+
+			{% if error %}
+				<p class="error">{{ error }}</p>
+			{% endif %}
+
+			{% if prediction %}
+				<div class="result">
+					<strong>Prediction:</strong> {{ prediction }} ({{ probability_pct }}% probability)
+				</div>
+			{% endif %}
+		</div>
+
+		<div class="card" style="margin-top: 24px;">
+			<h2>Try the JSON API</h2>
+			<pre id="example-json" style="background:#f6f8fa; padding:12px; overflow:auto;">{
+	"Pregnancies": 2,
+	"Glucose": 150,
+	"BloodPressure": 70,
+	"SkinThickness": 20,
+	"Insulin": 85,
+	"BMI": 35.0,
+	"DiabetesPedigreeFunction": 0.4,
+	"Age": 40
+}</pre>
+			<button id="apiButton" type="button">Send to /predict</button>
+			<pre id="apiResult" style="background:#f6f8fa; padding:12px; overflow:auto; margin-top:8px;"></pre>
+		</div>
+	</div>
+
+	<script>
+	const btn = document.getElementById('apiButton');
+	const result = document.getElementById('apiResult');
+	btn.addEventListener('click', async () => {
+		try {
+			const payload = JSON.parse(document.getElementById('example-json').innerText);
+			const res = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+			const data = await res.json();
+			result.textContent = JSON.stringify(data, null, 2);
+		} catch (e) {
+			result.textContent = 'Error: ' + e;
+		}
+	});
+	</script>
+</body>
+</html>
